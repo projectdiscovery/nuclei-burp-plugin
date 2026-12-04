@@ -15,7 +15,20 @@ permissions:
   contents: read
 
 jobs:
+  run-once:
+    runs-on: ubuntu-slim
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      skip: ${{ steps.run-once.outputs.skip }}
+    steps:
+      - id: run-once
+        uses: projectdiscovery/actions/run-once@v1
+
   build:
+    needs: [run-once]
+    if: needs.run-once.outputs.skip != 'true'
     runs-on: ubuntu-latest
 
     steps:
